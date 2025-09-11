@@ -1,22 +1,27 @@
 const express = require("express");
 const app = express();
+app.use(express.json());
 
 app.listen(3000, () => {
-  console.log("Server is running on port 3000");
+  console.log("server is running on port 3000");
 });
 
 app.get("/", (req, res) => {
-  res.send("Hello, World!");
+  res.send("data");
 });
 
-app.post("/data", (req, res) => {
-  res.send("Data received");
+app.post("/users/new", (req, res) => {
+  const { name, hobby } = req.body;
+  res.send(`name: ${name}, hobby: ${hobby}`);
 });
 
-app.put("/data/:id", (req, res) => {
-  res.send(`Data with ID ${req.params.id} updated`);
+app.put("/user/:id", (req, res) => {
+  const { id } = req.params;
+  const { name, hobby } = req.body;
+  res.send(`userId: ${id}, name: ${name}, hobby: ${hobby}`);
 });
 
-app.delete("/data/:id", (req, res) => {
-  res.send(`Data with ID ${req.params.id} deleted`);
+app.delete("/users/delete/:id", (req, res) => {
+  const { id } = req.params;
+  res.send(`userId: ${id} is deleted`);
 });
