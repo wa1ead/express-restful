@@ -6,22 +6,33 @@ app.listen(3000, () => {
   console.log("server is running on port 3000");
 });
 
-app.get("/", (req, res) => {
-  res.send("data");
-});
+let users = [
+  { id: 1, name: "Alice", hobby: "Reading" },
+  { id: 2, name: "Bob", hobby: "Cycling" },
+  { id: 3, name: "Charlie", hobby: "Hiking" },
+];
 
-app.post("/users/new", (req, res) => {
+app.post("/users/add", (req, res) => {
   const { name, hobby } = req.body;
-  res.send(`name: ${name}, hobby: ${hobby}`);
+  const newUser = { id: users.length + 1, name: name, hobby: hobby };
+  users.push(newUser);
+  res.send(newUser);
 });
 
-app.put("/user/:id", (req, res) => {
+app.get("/users", (req, res) => {
+  res.send(users);
+});
+
+app.put("/users/update/:id", (req, res) => {
   const { id } = req.params;
   const { name, hobby } = req.body;
-  res.send(`userId: ${id}, name: ${name}, hobby: ${hobby}`);
+  const user = users.find((u) => u.id === parseInt(id));
+  !user ? res.send("user not found") : (user.name = name), (user.hobby = hobby);
+  res.send(user);
 });
 
 app.delete("/users/delete/:id", (req, res) => {
   const { id } = req.params;
+  users = users.filter((u) => u.id !== parseInt(id));
   res.send(`userId: ${id} is deleted`);
 });
