@@ -6,33 +6,55 @@ app.listen(3000, () => {
   console.log("server is running on port 3000");
 });
 
-let users = [
-  { id: 1, name: "Alice", hobby: "Reading" },
-  { id: 2, name: "Bob", hobby: "Cycling" },
-  { id: 3, name: "Charlie", hobby: "Hiking" },
+const users = [
+  {
+    id: 0,
+    name: "abmoula",
+    herfa: "nejjar",
+  },
+  {
+    id: 1,
+    name: "tarik",
+    herfa: "halla9",
+  },
+  {
+    id: 2,
+    name: "khalid",
+    herfa: "m9addem",
+  },
 ];
-
-app.post("/users/add", (req, res) => {
-  const { name, hobby } = req.body;
-  const newUser = { id: users.length + 1, name: name, hobby: hobby };
-  users.push(newUser);
-  res.send(newUser);
-});
 
 app.get("/users", (req, res) => {
   res.send(users);
 });
 
-app.put("/users/update/:id", (req, res) => {
-  const { id } = req.params;
-  const { name, hobby } = req.body;
-  const user = users.find((u) => u.id === parseInt(id));
-  !user ? res.send("user not found") : (user.name = name), (user.hobby = hobby);
-  res.send(user);
+app.post("/user/new", (req, res) => {
+  const { name, herfa } = req.body;
+  const newUser = {
+    id: users.length,
+    name: name,
+    herfa: herfa,
+  };
+
+  users.push(newUser);
+  res.send("new user added");
 });
 
-app.delete("/users/delete/:id", (req, res) => {
+app.put("/user/edit/:id", (req, res) => {
   const { id } = req.params;
-  users = users.filter((u) => u.id !== parseInt(id));
-  res.send(`userId: ${id} is deleted`);
+  const { name, herfa } = req.body;
+  const userFind = users.find((u) => u.id === parseInt(id));
+  if (!userFind) res.send("user not found!");
+
+  userFind.name = name;
+  userFind.herfa = herfa;
+  res.send(userFind);
+});
+
+app.delete("/user/delete/:id", (req, res) => {
+  const { id } = req.params;
+  const userDeleted = users.filter((u) => u.id !== parseInt(id));
+  if (!userDeleted) res.send("user not found!");
+
+  res.send(userDeleted);
 });
