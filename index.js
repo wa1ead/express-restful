@@ -23,17 +23,28 @@ app.listen(3000, () => {
   console.log("server is running on port 3000");
 });
 
-app.get("/users", async (req, res) => {
-  const users = await User.find();
+let users = [
+  { id: 1, name: "Alice", hobby: "Reading" },
+  { id: 2, name: "Bob", hobby: "Cycling" },
+  { id: 3, name: "Charlie", hobby: "Hiking" },
+];
+
+app.post("/users/add", (req, res) => {
+  const { name, hobby } = req.body;
+  const newUser = { id: users.length + 1, name: name, hobby: hobby };
+  users.push(newUser);
+  res.send(newUser);
+});
+
+app.get("/users", (req, res) => {
   res.send(users);
 });
 
-app.post("/user/new", async (req, res) => {
-  const newUser = {
-    ...req.body,
-  };
-
-  const user = await User.create(newUser);
+app.put("/users/update/:id", (req, res) => {
+  const { id } = req.params;
+  const { name, hobby } = req.body;
+  const user = users.find((u) => u.id === parseInt(id));
+  !user ? res.send("user not found") : (user.name = name), (user.hobby = hobby);
   res.send(user);
 });
 
@@ -51,8 +62,6 @@ app.put("/user/edit/:id", async (req, res) => {
 
 app.delete("/user/delete/:id", async (req, res) => {
   const { id } = req.params;
-  const userDeleted = await User.findByIdAndDelete(id);
-  if (!userDeleted) res.send("user not found!");
-
-  res.send(userDeleted);
+  users = users.filter((u) => u.id !== parseInt(id));
+  res.send(`userId: ${id} is deleted`);
 });
